@@ -1,0 +1,67 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Player/FarafoshinaTPSBaseCharacter.h"
+#include "InputActionValue.h"
+#include "InputAction.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "Camera/CameraComponent.h"
+#include "FarafoshinaTPSPlayerCharacter.generated.h"
+
+/**
+ * 
+ */
+UCLASS()
+class FARAFOSHINATPS_API AFarafoshinaTPSPlayerCharacter : public AFarafoshinaTPSBaseCharacter
+{
+	GENERATED_BODY()
+	
+		/** METHODS **/
+
+
+public:
+
+	AFarafoshinaTPSPlayerCharacter();
+
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
+protected:
+
+	virtual void BeginPlay() override;
+
+
+	void Move(const FInputActionValue& Value);
+
+	void Look(const FInputActionValue& Value);
+
+
+		/** PROPERTIES **/
+
+private:
+
+	/** Camera boom positioning the camera behind the character */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UE|Components", meta = (AllowPrivateAccess = "true"))
+	USpringArmComponent* SpringArm;
+
+	/** Follow camera */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UE|Components", meta = (AllowPrivateAccess = "true"))
+	UCameraComponent* FollowCamera;
+
+
+protected:
+	/** Jump Input Action */
+	UPROPERTY(EditAnywhere, Category = "UE|Input")
+	UInputAction* JumpAction;
+
+	/** Move Input Action */
+	UPROPERTY(EditAnywhere, Category = "UE|Input")
+	UInputAction* MoveAction;
+
+	/** Look Input Action */
+	UPROPERTY(EditAnywhere, Category = "UE|Input")
+	UInputAction* LookAction;
+
+
+};
