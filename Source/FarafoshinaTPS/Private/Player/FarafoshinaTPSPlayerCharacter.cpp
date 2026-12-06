@@ -4,6 +4,8 @@
 #include "Player/FarafoshinaTPSPlayerCharacter.h"
 #include "EnhancedInputComponent.h"
 
+DEFINE_LOG_CATEGORY(logCrouch)
+
 AFarafoshinaTPSPlayerCharacter::AFarafoshinaTPSPlayerCharacter()
 {
 
@@ -17,6 +19,8 @@ AFarafoshinaTPSPlayerCharacter::AFarafoshinaTPSPlayerCharacter()
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(SpringArm, USpringArmComponent::SocketName);
 	FollowCamera->bUsePawnControlRotation = false;
+
+
 }
 
 
@@ -37,6 +41,20 @@ void AFarafoshinaTPSPlayerCharacter::SetupPlayerInputComponent(UInputComponent* 
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFarafoshinaTPSPlayerCharacter::Look);
+
+		///////////////////////
+		EnhancedInputComponent->BindAction(
+			CrouchAction, ETriggerEvent::Started,
+			this, &AFarafoshinaTPSPlayerCharacter::StartCrouch);
+
+		EnhancedInputComponent->BindAction(
+			CrouchAction, ETriggerEvent::Completed,
+			this, &AFarafoshinaTPSPlayerCharacter::StopCrouch);
+
+		EnhancedInputComponent->BindAction(
+			CrouchAction, ETriggerEvent::Canceled,
+			this, &AFarafoshinaTPSPlayerCharacter::StopCrouch);
+		///////////////////////////////
 	}
 	else
 	{
@@ -83,6 +101,25 @@ void AFarafoshinaTPSPlayerCharacter::Look(const FInputActionValue& Value)
 	}
 }
 
+
+
+
+//////////////////////////////
+void AFarafoshinaTPSPlayerCharacter::StartCrouch()
+{
+	UE_LOG(logCrouch, Warning, TEXT("Crouching"));
+	Crouch();
+}
+
+void AFarafoshinaTPSPlayerCharacter::StopCrouch()
+{
+	UE_LOG(logCrouch, Warning, TEXT("STOP Crouching"));
+	UnCrouch();
+}
+
+
+
+/////////////////////////////
 
 //
 void AFarafoshinaTPSPlayerCharacter::OnDeath()

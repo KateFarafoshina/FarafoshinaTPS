@@ -6,10 +6,12 @@
 #include "Player/FarafoshinaTPSBaseCharacter.h"
 #include "InputActionValue.h"
 #include "InputAction.h"
+#include "InputMappingContext.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 #include "FarafoshinaTPSPlayerCharacter.generated.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(logCrouch, All, All)
 /**
  * 
  */
@@ -34,7 +36,12 @@ protected:
 	void Move(const FInputActionValue& Value);
 
 	void Look(const FInputActionValue& Value);
+	
+	/////////////////////////////////
+	void StartCrouch();
+	void StopCrouch();
 
+	/////////////////////////////////
 	void OnDeath() override;
 
 		/** PROPERTIES **/
@@ -63,5 +70,12 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "UE|Input")
 	UInputAction* LookAction;
 
+	////////////////////////////
+
+	/**Crouch Input Action*/
+	UPROPERTY(EditAnywhere, Category = "UE|Input")
+	UInputAction* CrouchAction;
+
+	/////////////////////////////
 
 };
