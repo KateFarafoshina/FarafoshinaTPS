@@ -1,8 +1,10 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Player/FarafoshinaTPSPlayerCharacter.h"
 #include "EnhancedInputComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 DEFINE_LOG_CATEGORY(logCrouch)
 
@@ -42,19 +44,17 @@ void AFarafoshinaTPSPlayerCharacter::SetupPlayerInputComponent(UInputComponent* 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFarafoshinaTPSPlayerCharacter::Look);
 
-		///////////////////////
 		EnhancedInputComponent->BindAction(
 			CrouchAction, ETriggerEvent::Started,
-			this, &AFarafoshinaTPSPlayerCharacter::StartCrouch);
+			this, &AFarafoshinaTPSPlayerCharacter::ToggleCrouch);
 
 		EnhancedInputComponent->BindAction(
-			CrouchAction, ETriggerEvent::Completed,
-			this, &AFarafoshinaTPSPlayerCharacter::StopCrouch);
+			ProneAction,
+			ETriggerEvent::Started,
+			this,
+			&AFarafoshinaTPSPlayerCharacter::ToggleProne);
 
-		EnhancedInputComponent->BindAction(
-			CrouchAction, ETriggerEvent::Canceled,
-			this, &AFarafoshinaTPSPlayerCharacter::StopCrouch);
-		///////////////////////////////
+
 	}
 	else
 	{
@@ -102,24 +102,123 @@ void AFarafoshinaTPSPlayerCharacter::Look(const FInputActionValue& Value)
 }
 
 
-
-
-//////////////////////////////
-void AFarafoshinaTPSPlayerCharacter::StartCrouch()
+void AFarafoshinaTPSPlayerCharacter::ToggleCrouch(const FInputActionValue& Value)
 {
-	UE_LOG(logCrouch, Warning, TEXT("Crouching"));
-	Crouch();
-}
+	if (bIsProne)
+	{
+		return;
+		//SetProne(false);   // лежим → встали в присед (не в стойку!)
 
-void AFarafoshinaTPSPlayerCharacter::StopCrouch()
-{
-	UE_LOG(logCrouch, Warning, TEXT("STOP Crouching"));
-	UnCrouch();
+	}
+	else if (GetCharacterMovement()->IsCrouching())
+	{
+		// приседаем → встали в стойку
+		GetCharacterMovement()->bWantsToCrouch = false;
+	}
+	else
+	{
+		// стоим → присели
+		GetCharacterMovement()->bWantsToCrouch = true;
+	}
 }
-
 
 
 /////////////////////////////
+
+bool AFarafoshinaTPSPlayerCharacter::CanFitCapsuleAt(const FVector& Location, float Radius, float HalfHeight) const
+{
+	if (!GetWorld() || !GetCapsuleComponent())
+	{
+		return false;
+	}
+
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(this);
+
+	const FCollisionShape Shape =
+		FCollisionShape::MakeCapsule(Radius, HalfHeight);
+
+	return !GetWorld()->OverlapBlockingTestByChannel(
+		Location,
+		GetActorQuat(),
+		ECC_Pawn,
+		Shape,
+		QueryParams);
+
+}
+
+
+
+bool AFarafoshinaTPSPlayerCharacter::SetProne(bool bNewProne)
+{
+	UCapsuleComponent* Capsule = GetCapsuleComponent();
+
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+
+	if (!Capsule || !Movement || bNewProne == bIsProne)
+	{
+		return false;
+	}
+
+	// В этой простой версии ложимся только из стоячего положения.
+	if (bNewProne && !IsCrouched())
+	{
+		return false;
+	}
+
+	const float OldRadius = Capsule->GetScaledCapsuleRadius();
+//	const float OldHalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+
+	const float Radius = Capsule->GetUnscaledCapsuleRadius();
+	const float OldHalfHeight = Capsule->GetUnscaledCapsuleHalfHeight();
+
+
+	// При выходе из положения лёжа возвращаем высоту именно приседа,
+	// а не высоту стоящего персонажа.
+	const float TargetHalfHeight = bNewProne
+		? FMath::Max(ProneCapsuleHalfHeight, Radius)
+		: FMath::Max(Movement->CrouchedHalfHeight, Radius);
+
+	const FVector TargetActorLocation =
+		GetActorLocation() +
+		FVector(0.0f, 0.0f, TargetHalfHeight - OldHalfHeight);
+
+	if (!CanFitCapsuleAt(TargetActorLocation, Radius, TargetHalfHeight))
+	{
+		return false;
+	}
+
+	if (TargetHalfHeight < OldHalfHeight)
+	{
+		// Уменьшаем капсулу, затем опускаем персонажа.
+		Capsule->SetCapsuleSize(Radius, TargetHalfHeight, true);
+		SetActorLocation(
+			TargetActorLocation, false, nullptr, ETeleportType::TeleportPhysics);
+	}
+	else
+	{
+		// Сначала поднимаем персонажа, затем увеличиваем капсулу.
+		SetActorLocation(
+			TargetActorLocation, false, nullptr, ETeleportType::TeleportPhysics);
+		Capsule->SetCapsuleSize(Radius, TargetHalfHeight, true);
+	}
+
+	bIsProne = bNewProne;
+	return true;
+
+}
+
+void AFarafoshinaTPSPlayerCharacter::ToggleProne()
+{
+	if (!bIsProne && !IsCrouched())
+	{
+		UE_LOG(logCrouch, Warning, TEXT("First you have to crouch"));
+		return;
+	}
+	SetProne(!bIsProne);
+}
+//////////////////////////////
+
 
 //
 void AFarafoshinaTPSPlayerCharacter::OnDeath()

@@ -37,11 +37,28 @@ protected:
 
 	void Look(const FInputActionValue& Value);
 	
-	/////////////////////////////////
+	/*
 	void StartCrouch();
 	void StopCrouch();
+*/
+	void ToggleCrouch(const FInputActionValue& Value);
+	/////////////////////
 
-	/////////////////////////////////
+	UFUNCTION(BlueprintPure, Category = "Movement|Prone")
+	bool IsProne() const { return bIsProne; }
+
+	UFUNCTION()
+	void ToggleProne();
+
+	bool SetProne(bool bNewProne);
+	bool CanFitCapsuleAt(
+		const FVector& Location,
+		float Radius,
+		float HalfHeight) const;
+
+	////////////////////
+
+
 	void OnDeath() override;
 
 		/** PROPERTIES **/
@@ -70,12 +87,25 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "UE|Input")
 	UInputAction* LookAction;
 
-	////////////////////////////
-
 	/**Crouch Input Action*/
 	UPROPERTY(EditAnywhere, Category = "UE|Input")
 	UInputAction* CrouchAction;
+	
 
 	/////////////////////////////
+
+	UPROPERTY(EditDefaultsOnly, Category = "Movement|Prone")
+	float ProneCapsuleRadius = 28.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Movement|Prone")
+	float ProneCapsuleHalfHeight = 30.0f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Movement|Prone",
+		meta = (AllowPrivateAccess = "true"))
+	bool bIsProne = false;
+
+	UPROPERTY(EditAnywhere, Category = "UE|Input")
+	UInputAction* ProneAction;
+	//////////////////////////////
 
 };
