@@ -23,9 +23,24 @@ public:
 
 	AFarafoshinaTPSBaseCharacter();
 
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	const UTPSHealthComponent* GetHealthComponent() 
+	{
+		return HealthComponent;
+	}
+
+
 protected:
 
 	virtual void BeginPlay() override;
+
+	UFUNCTION()
+	virtual void OnDeath();
+
+	UFUNCTION()
+	void HealthChanged(float Health, float HealthDelta);
+
+
 
 public:	
 
@@ -36,6 +51,10 @@ public:
 public:
 
 
+protected:
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	class UTPSHealthComponent* HealthComponent;
 
 
 };

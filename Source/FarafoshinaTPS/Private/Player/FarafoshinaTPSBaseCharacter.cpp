@@ -3,7 +3,9 @@
 
 #include "Player/FarafoshinaTPSBaseCharacter.h"
 #include "Components/CapsuleComponent.h"
-#include  "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Components/TPSHealthComponent.h"
+
 
 DEFINE_LOG_CATEGORY(LogFarafoshinaTPSBaseCharacter)
 
@@ -33,14 +35,38 @@ AFarafoshinaTPSBaseCharacter::AFarafoshinaTPSBaseCharacter()
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 
+	HealthComponent = CreateDefaultSubobject<UTPSHealthComponent>("HealthComponent");
 
 }
 
 
+
+//
 void AFarafoshinaTPSBaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	HealthComponent->OnDeath.AddDynamic(this, &AFarafoshinaTPSBaseCharacter::OnDeath);
+	HealthComponent->OnHealthChanged.AddDynamic(this, &AFarafoshinaTPSBaseCharacter::HealthChanged);
+}
+
+
+//
+void AFarafoshinaTPSBaseCharacter::OnDeath()
+{
+	GetCharacterMovement()->DisableMovement();
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	GetMesh()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	GetMesh()->SetSimulatePhysics(true);
+}
+
+//
+void AFarafoshinaTPSBaseCharacter::HealthChanged(float Health, float HealthDelta)
+{
+
+	UE_LOG(LogFarafoshinaTPSBaseCharacter, Warning, TEXT("BaseCharacter`s health was changed from %f to %f"), Health, 
+		HealthDelta);
 }
 
 

@@ -24,7 +24,11 @@ void UTPSHealthComponent::BeginPlay()
 
 	if (Owner) {
 		Owner->OnTakeAnyDamage.AddDynamic(this, &UTPSHealthComponent::GetDamage);
+		SetHealth( MaxHealth );
+
+		UE_LOG(logTPSHealthComponent, Warning, TEXT("Health Component was successful initialized"));
 	}
+
 
 }
 void UTPSHealthComponent::GetDamage(AActor* DamagedActor, float BaseDamage,const class UDamageType* 
@@ -53,6 +57,8 @@ void UTPSHealthComponent::SetHealth(float NewHealth)
 	Health = lUpdatedHealth;
 
 	OnHealthChanged.Broadcast(Health, lHealthDelta);
+	
+	UE_LOG(logTPSHealthComponent, Warning, TEXT("Health Component -> SetHealth()"));
 }
 
 
@@ -66,4 +72,6 @@ void UTPSHealthComponent::HealActor(float HealthToAdd)
 	Health = lHealthDelta;
 
 	OnHealthChanged.Broadcast(Health, lHealthDelta);
+
+	
 }

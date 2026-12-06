@@ -82,3 +82,17 @@ void AFarafoshinaTPSPlayerCharacter::Look(const FInputActionValue& Value)
 		AddControllerPitchInput(LookAxisVector.Y);
 	}
 }
+
+
+//
+void AFarafoshinaTPSPlayerCharacter::OnDeath()
+{
+	Super::OnDeath();
+
+	APlayerController* lPlayerController = Cast<APlayerController>(GetController());
+
+	if(lPlayerController) {
+		DisableInput(lPlayerController);
+	}
+
+}

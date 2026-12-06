@@ -20,7 +20,6 @@ class FARAFOSHINATPS_API AFarafoshinaTPSPlayerCharacter : public AFarafoshinaTPS
 	
 		/** METHODS **/
 
-
 public:
 
 	AFarafoshinaTPSPlayerCharacter();
@@ -36,6 +35,7 @@ protected:
 
 	void Look(const FInputActionValue& Value);
 
+	void OnDeath() override;
 
 		/** PROPERTIES **/
 
