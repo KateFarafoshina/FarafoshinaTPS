@@ -16,6 +16,28 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnDeathSignature);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthChangedSignature, float, Health, float, HealthDelta);
 
 
+UENUM(BlueprintType)
+enum  class EWeaponType : uint8
+{
+	None,
+	Pistol,
+	Rifle,
+	GrenadeLauncher,
+	Knife,
+
+};
+
+USTRUCT(BlueprintType)
+struct FAmmoData
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "TPS|Weapon")
+	int32 Bullets;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "TPS|Weapon")
+	int32 Clips;
+};
 
 UCLASS()
 class FARAFOSHINATPS_API UFreeObject : public UObject

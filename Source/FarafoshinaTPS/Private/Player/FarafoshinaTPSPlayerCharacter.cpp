@@ -4,6 +4,7 @@
 #include "Player/FarafoshinaTPSPlayerCharacter.h"
 #include "EnhancedInputComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/TPSWeaponComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 DEFINE_LOG_CATEGORY(logCrouch)
@@ -43,6 +44,19 @@ void AFarafoshinaTPSPlayerCharacter::SetupPlayerInputComponent(UInputComponent* 
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFarafoshinaTPSPlayerCharacter::Look);
+
+		// Fire
+		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Started, this, &AFarafoshinaTPSPlayerCharacter::OnStartFire);
+		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Completed, this, &AFarafoshinaTPSPlayerCharacter::OnStopFire);
+
+
+		// Zoom
+		EnhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Started, this, &AFarafoshinaTPSPlayerCharacter::Zoom, true);
+		EnhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Completed, this, &AFarafoshinaTPSPlayerCharacter::Zoom, false);
+
+		// Reload
+		EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, this, &AFarafoshinaTPSPlayerCharacter::Reload);
+
 
 		EnhancedInputComponent->BindAction(
 			CrouchAction, ETriggerEvent::Started,
@@ -122,8 +136,22 @@ void AFarafoshinaTPSPlayerCharacter::ToggleCrouch(const FInputActionValue& Value
 	}
 }
 
+void AFarafoshinaTPSPlayerCharacter::Zoom(bool bIsZooming)
+{
+	if (bIsZooming)
+	{
+		bUseControllerRotationYaw = true;
+		FollowCamera->FieldOfView = 60.0f;
+	}
+	else
+	{
 
-/////////////////////////////
+		bUseControllerRotationYaw = false;
+		FollowCamera->FieldOfView = 90.0f;
+
+	}
+
+}
 
 bool AFarafoshinaTPSPlayerCharacter::CanFitCapsuleAt(const FVector& Location, float Radius, float HalfHeight) const
 {
@@ -167,7 +195,6 @@ bool AFarafoshinaTPSPlayerCharacter::SetProne(bool bNewProne)
 	}
 
 	const float OldRadius = Capsule->GetScaledCapsuleRadius();
-//	const float OldHalfHeight = Capsule->GetScaledCapsuleHalfHeight();
 
 	const float Radius = Capsule->GetUnscaledCapsuleRadius();
 	const float OldHalfHeight = Capsule->GetUnscaledCapsuleHalfHeight();
@@ -204,6 +231,13 @@ bool AFarafoshinaTPSPlayerCharacter::SetProne(bool bNewProne)
 	}
 
 	bIsProne = bNewProne;
+	
+	
+	// Скорость лёжа — 50, в остальных случаях — обычная скорость ходьбы.
+	// Вместо MaxWalkSpeed настраиваем оба параметра:
+	Movement->MaxWalkSpeed = bNewProne ? ProneMaxWalkSpeed : NormalMaxWalkSpeed;
+	Movement->MaxWalkSpeedCrouched = bNewProne ? ProneMaxWalkSpeed : CrouchedMaxWalkSpeed;
+
 	return true;
 
 }
@@ -217,7 +251,6 @@ void AFarafoshinaTPSPlayerCharacter::ToggleProne()
 	}
 	SetProne(!bIsProne);
 }
-//////////////////////////////
 
 
 //
@@ -231,4 +264,23 @@ void AFarafoshinaTPSPlayerCharacter::OnDeath()
 		DisableInput(lPlayerController);
 	}
 
+
+}
+
+void AFarafoshinaTPSPlayerCharacter::OnStartFire()
+{
+	bUseControllerRotationYaw = true;
+	WeaponComponent->StartFire();
+}
+
+void AFarafoshinaTPSPlayerCharacter::OnStopFire()
+{
+	bUseControllerRotationYaw = false;
+	WeaponComponent->StopFire();
+}
+
+void AFarafoshinaTPSPlayerCharacter::Reload()
+{
+
+	WeaponComponent->Reload();
 }

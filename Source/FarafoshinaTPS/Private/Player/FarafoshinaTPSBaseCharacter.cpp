@@ -5,6 +5,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/TPSHealthComponent.h"
+#include "Components/TPSWeaponComponent.h"
 
 
 DEFINE_LOG_CATEGORY(LogFarafoshinaTPSBaseCharacter)
@@ -35,9 +36,13 @@ AFarafoshinaTPSBaseCharacter::AFarafoshinaTPSBaseCharacter()
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 
+	// Health Component
 	HealthComponent = CreateDefaultSubobject<UTPSHealthComponent>("HealthComponent");
 
+	// Weapon Component
+	WeaponComponent = CreateDefaultSubobject<UTPSWeaponComponent>("WeaponComponent");
 }
+
 
 
 
@@ -46,10 +51,66 @@ void AFarafoshinaTPSBaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	HealthComponent->OnDeath.AddDynamic(this, &AFarafoshinaTPSBaseCharacter::OnDeath);
-	HealthComponent->OnHealthChanged.AddDynamic(this, &AFarafoshinaTPSBaseCharacter::HealthChanged);
+	check(HealthComponent);
+	check(WeaponComponent);
+	
 }
 
+void AFarafoshinaTPSBaseCharacter::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	
+	HealthComponent->InitHealthComponent();
+	
+	HealthComponent->OnDeath.AddDynamic(this, &AFarafoshinaTPSBaseCharacter::OnDeath);
+	HealthComponent->OnHealthChanged.AddDynamic(this, &AFarafoshinaTPSBaseCharacter::HealthChanged);
+	
+	WeaponComponent->InitWeaponComponent();
+}
+
+bool AFarafoshinaTPSBaseCharacter::GetAimPoint(FHitResult& Hit, FVector& AimPoint, float TraceDistance) const
+{
+	APlayerController* lController = GetController<APlayerController>();
+	
+	if (!lController) 
+	{
+		return false;
+	}
+
+	FVector lViewLocation;
+	FRotator lViewRotation;
+	lController->GetPlayerViewPoint(lViewLocation, lViewRotation);
+
+	FVector lAimDirection = lViewRotation.Vector();
+	FVector lTraceEnd = lViewLocation + lAimDirection * TraceDistance;
+
+	FHitResult lHit;
+	FCollisionQueryParams lParams;
+	lParams.AddIgnoredActor(this);
+
+
+	if (GetWorld()->LineTraceSingleByChannel(lHit, lViewLocation, lTraceEnd, ECC_Visibility, lParams))
+	{
+		Hit = lHit;
+		AimPoint = lHit.Location;
+		return true;
+	}
+
+	AimPoint = lTraceEnd;
+	return true;
+}
+
+float AFarafoshinaTPSBaseCharacter::PlayReloadAnimation()
+{
+	if (!ReloadAnimMontage)
+	{
+		return 0.f;
+	}
+
+	// Монтаж играется на меше поверх AnimBP — локомоция не ломается
+	const float lReloadTime = GetMesh()->GetAnimInstance()->Montage_Play(ReloadAnimMontage);
+	return lReloadTime;
+}
 
 //
 void AFarafoshinaTPSBaseCharacter::OnDeath()

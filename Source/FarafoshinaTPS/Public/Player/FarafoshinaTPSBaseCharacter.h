@@ -29,6 +29,11 @@ public:
 		return HealthComponent;
 	}
 
+	virtual void PostInitializeComponents() override;
+
+	bool GetAimPoint(FHitResult& Hit, FVector& AimPoint, float TraceDistance) const;
+
+	float PlayReloadAnimation();
 
 protected:
 
@@ -40,21 +45,27 @@ protected:
 	UFUNCTION()
 	void HealthChanged(float Health, float HealthDelta);
 
+private:
 
-
-public:	
 
 
 
 	// PROPERTIES
 
-public:
+
+public:	
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "TPS|Animation")
+	UAnimMontage* ReloadAnimMontage;
 
 
 protected:
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	class UTPSHealthComponent* HealthComponent;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	class UTPSWeaponComponent* WeaponComponent;
 
 
 };

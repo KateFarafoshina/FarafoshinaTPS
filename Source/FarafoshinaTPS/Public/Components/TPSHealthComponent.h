@@ -19,8 +19,11 @@ class FARAFOSHINATPS_API UTPSHealthComponent : public UActorComponent
 	/** METHODS **/
 
 public:	
-	// Sets default values for this component's properties
+
 	UTPSHealthComponent();
+
+	void InitHealthComponent();
+
 
 
 	UFUNCTION()

@@ -36,13 +36,24 @@ protected:
 	void Move(const FInputActionValue& Value);
 
 	void Look(const FInputActionValue& Value);
-	
-	/*
-	void StartCrouch();
-	void StopCrouch();
-*/
+
 	void ToggleCrouch(const FInputActionValue& Value);
-	/////////////////////
+
+	void Zoom(bool bIsZooming);
+
+	void OnDeath() override;
+
+
+
+	/* Weapons */
+
+	void OnStartFire();
+
+	void OnStopFire();
+
+	void Reload();
+
+
 
 	UFUNCTION(BlueprintPure, Category = "Movement|Prone")
 	bool IsProne() const { return bIsProne; }
@@ -56,10 +67,9 @@ protected:
 		float Radius,
 		float HalfHeight) const;
 
-	////////////////////
 
 
-	void OnDeath() override;
+
 
 		/** PROPERTIES **/
 
@@ -90,7 +100,15 @@ protected:
 	/**Crouch Input Action*/
 	UPROPERTY(EditAnywhere, Category = "UE|Input")
 	UInputAction* CrouchAction;
-	
+
+	UPROPERTY(EditAnywhere, Category = "UE|Input")
+	UInputAction* FireAction;
+
+	UPROPERTY(EditAnywhere, Category = "UE|Input")
+	UInputAction* ZoomAction;
+
+	UPROPERTY(EditAnywhere, Category = "UE|Input")
+	UInputAction* ReloadAction;
 
 	/////////////////////////////
 
@@ -106,6 +124,18 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "UE|Input")
 	UInputAction* ProneAction;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Prone")
+	float ProneMaxWalkSpeed = 50.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Prone")
+	float NormalMaxWalkSpeed = 500.0f;
+
+	// Скорость в приседе 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Prone")
+	float CrouchedMaxWalkSpeed = 300.0f;
+
 	//////////////////////////////
 
 };

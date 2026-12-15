@@ -14,23 +14,26 @@ UTPSHealthComponent::UTPSHealthComponent()
 }
 
 
-
 // Called when the game starts
 void UTPSHealthComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	
+}
+
+
+void UTPSHealthComponent::InitHealthComponent()
+{
 	AActor* Owner = GetOwner();
 
 	if (Owner) {
 		Owner->OnTakeAnyDamage.AddDynamic(this, &UTPSHealthComponent::GetDamage);
-		SetHealth( MaxHealth );
+		SetHealth(MaxHealth);
 
 		UE_LOG(logTPSHealthComponent, Warning, TEXT("Health Component was successful initialized"));
 	}
-
-
 }
+
 void UTPSHealthComponent::GetDamage(AActor* DamagedActor, float BaseDamage,const class UDamageType* 
 									DamageType, AController* EventInstigator, AActor* DamageCauser)
 {
