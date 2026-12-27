@@ -31,6 +31,7 @@ public:
 
 	virtual void PostInitializeComponents() override;
 
+	UFUNCTION(BlueprintCallable)
 	bool GetAimPoint(FHitResult& Hit, FVector& AimPoint, float TraceDistance) const;
 
 	float PlayReloadAnimation();

@@ -26,7 +26,7 @@ public:
 
 
 
-	UFUNCTION()
+	UFUNCTION(BlueprintCallable)
 	void HealActor(float HealthToAdd);
 
 
